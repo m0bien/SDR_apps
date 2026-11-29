@@ -1,0 +1,310 @@
+{
+ "file": "iq_765.400MHz.npy",
+ "center_mhz": 765.4,
+ "fs": 6000000,
+ "seconds": 2.0,
+ "range_bin_m": 49.965409666666666,
+ "occupied_slice_mhz": [
+  762.76767578125,
+  767.920263671875
+ ],
+ "range_res_3db_interp_m": 57.959875213333326,
+ "zero_doppler_strongest_peak": {
+  "lag_samples": 60000,
+  "lag_us": 10000.0,
+  "bistatic_km": 2997.92458,
+  "level_db": -11.847628593444824
+ },
+ "zero_doppler_peaks": [
+  {
+   "lag_samples": 133,
+   "lag_us": 22.17,
+   "bistatic_km": 6.65,
+   "level_db": -22.9
+  },
+  {
+   "lag_samples": 400,
+   "lag_us": 66.67,
+   "bistatic_km": 19.99,
+   "level_db": -24.9
+  },
+  {
+   "lag_samples": 59733,
+   "lag_us": 9955.5,
+   "bistatic_km": 2984.58,
+   "level_db": -27.4
+  },
+  {
+   "lag_samples": 59867,
+   "lag_us": 9977.83,
+   "bistatic_km": 2991.28,
+   "level_db": -20.6
+  },
+  {
+   "lag_samples": 60000,
+   "lag_us": 10000.0,
+   "bistatic_km": 2997.92,
+   "level_db": -11.8
+  },
+  {
+   "lag_samples": 60133,
+   "lag_us": 10022.17,
+   "bistatic_km": 3004.57,
+   "level_db": -21.5
+  },
+  {
+   "lag_samples": 60267,
+   "lag_us": 10044.5,
+   "bistatic_km": 3011.27,
+   "level_db": -26.5
+  },
+  {
+   "lag_samples": 119867,
+   "lag_us": 19977.83,
+   "bistatic_km": 5989.2,
+   "level_db": -22.6
+  },
+  {
+   "lag_samples": 120000,
+   "lag_us": 20000.0,
+   "bistatic_km": 5995.85,
+   "level_db": -14.2
+  },
+  {
+   "lag_samples": 120133,
+   "lag_us": 20022.17,
+   "bistatic_km": 6002.49,
+   "level_db": -24.3
+  },
+  {
+   "lag_samples": 179867,
+   "lag_us": 29977.83,
+   "bistatic_km": 8987.13,
+   "level_db": -26.4
+  },
+  {
+   "lag_samples": 180000,
+   "lag_us": 30000.0,
+   "bistatic_km": 8993.77,
+   "level_db": -18.2
+  }
+ ],
+ "fine_map_rect_window_pslr_db": 11.690274238586426,
+ "range_res_3db_m": 49.965409666666666,
+ "doppler_res_3db_hz": 2.5,
+ "fine_map": {
+  "delay_span_km": [
+   -9.993081933333333,
+   9.993081933333333
+  ],
+  "doppler_span_hz": [
+   -500,
+   500
+  ],
+  "integration_s": 0.5,
+  "doppler_bin_hz": 0.5,
+  "pslr_db": 18.538957972206504,
+  "top_sidelobes": [
+   {
+    "bistatic_km": -0.05,
+    "doppler_hz": 4.0,
+    "level_db": -18.5
+   },
+   {
+    "bistatic_km": 0.05,
+    "doppler_hz": -4.0,
+    "level_db": -18.5
+   },
+   {
+    "bistatic_km": 6.645,
+    "doppler_hz": 0.0,
+    "level_db": -19.4
+   },
+   {
+    "bistatic_km": -6.645,
+    "doppler_hz": 0.0,
+    "level_db": -19.4
+   },
+   {
+    "bistatic_km": 0.0,
+    "doppler_hz": -200.0,
+    "level_db": -19.8
+   },
+   {
+    "bistatic_km": 0.0,
+    "doppler_hz": 200.0,
+    "level_db": -19.8
+   },
+   {
+    "bistatic_km": 0.0,
+    "doppler_hz": 268.0,
+    "level_db": -23.4
+   },
+   {
+    "bistatic_km": 0.0,
+    "doppler_hz": -268.0,
+    "level_db": -23.4
+   },
+   {
+    "bistatic_km": 0.0,
+    "doppler_hz": -15.0,
+    "level_db": -23.4
+   },
+   {
+    "bistatic_km": 0.0,
+    "doppler_hz": 15.0,
+    "level_db": -23.4
+   }
+  ]
+ },
+ "zero_doppler_cut_pslr_db": 18.544208526611328,
+ "zero_delay_cut_pslr_db": 19.35584831237793,
+ "fine_map_median_floor_db": -61.20528793334961,
+ "wide_map": {
+  "delay_span_km": [
+   0,
+   409.31663598933335
+  ],
+  "doppler_span_hz": [
+   -366.21093749999994,
+   365.7099649452804
+  ],
+  "doppler_bin_hz": 0.5009725547195671,
+  "integration_s": 1.9961173333333333,
+  "pslr_db": 21.522718823580792,
+  "top_sidelobes": [
+   {
+    "delay_us": 0.0,
+    "bistatic_km": 0.0,
+    "doppler_hz": 140.3,
+    "level_db": -21.5
+   },
+   {
+    "delay_us": 0.0,
+    "bistatic_km": 0.0,
+    "doppler_hz": -140.3,
+    "level_db": -21.5
+   },
+   {
+    "delay_us": 0.0,
+    "bistatic_km": 0.0,
+    "doppler_hz": -4.0,
+    "level_db": -22.6
+   },
+   {
+    "delay_us": 0.0,
+    "bistatic_km": 0.0,
+    "doppler_hz": 4.0,
+    "level_db": -22.6
+   },
+   {
+    "delay_us": 0.0,
+    "bistatic_km": 0.0,
+    "doppler_hz": 10.5,
+    "level_db": -24.5
+   },
+   {
+    "delay_us": 0.0,
+    "bistatic_km": 0.0,
+    "doppler_hz": -10.5,
+    "level_db": -24.5
+   },
+   {
+    "delay_us": 66.67,
+    "bistatic_km": 19.99,
+    "doppler_hz": 0.0,
+    "level_db": -24.6
+   },
+   {
+    "delay_us": 0.0,
+    "bistatic_km": 0.0,
+    "doppler_hz": -8.0,
+    "level_db": -24.7
+   },
+   {
+    "delay_us": 0.0,
+    "bistatic_km": 0.0,
+    "doppler_hz": 8.0,
+    "level_db": -24.7
+   },
+   {
+    "delay_us": 22.17,
+    "bistatic_km": 6.65,
+    "doppler_hz": 0.0,
+    "level_db": -25.6
+   },
+   {
+    "delay_us": 0.0,
+    "bistatic_km": 0.0,
+    "doppler_hz": -136.8,
+    "level_db": -26.1
+   },
+   {
+    "delay_us": 0.0,
+    "bistatic_km": 0.0,
+    "doppler_hz": 136.8,
+    "level_db": -26.1
+   },
+   {
+    "delay_us": 0.0,
+    "bistatic_km": 0.0,
+    "doppler_hz": 123.2,
+    "level_db": -28.6
+   },
+   {
+    "delay_us": 0.0,
+    "bistatic_km": 0.0,
+    "doppler_hz": -123.2,
+    "level_db": -28.6
+   },
+   {
+    "delay_us": 0.0,
+    "bistatic_km": 0.0,
+    "doppler_hz": -99.7,
+    "level_db": -28.8
+   }
+  ]
+ },
+ "zero_delay_wide_lines": [
+  {
+   "doppler_hz": -2000.0,
+   "level_db": -28.1
+  },
+  {
+   "doppler_hz": -281.0,
+   "level_db": -26.6
+  },
+  {
+   "doppler_hz": -200.0,
+   "level_db": -27.5
+  },
+  {
+   "doppler_hz": -140.5,
+   "level_db": -20.5
+  },
+  {
+   "doppler_hz": -10.5,
+   "level_db": -24.6
+  },
+  {
+   "doppler_hz": 10.5,
+   "level_db": -24.6
+  },
+  {
+   "doppler_hz": 140.5,
+   "level_db": -20.5
+  },
+  {
+   "doppler_hz": 200.0,
+   "level_db": -27.5
+  },
+  {
+   "doppler_hz": 281.0,
+   "level_db": -26.6
+  },
+  {
+   "doppler_hz": 2000.0,
+   "level_db": -28.1
+  }
+ ]
+}

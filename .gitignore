@@ -1,0 +1,7 @@
+# IQ captures (large, regenerate with capture scripts / airspy_rx)
+*.bin
+*.npy
+_raw.bin
+__pycache__/
+*.pyc
+*.log

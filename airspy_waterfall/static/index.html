@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airspy Waterfall</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside id="side">
+  <header>
+    <h1>Airspy Waterfall</h1>
+    <div id="conn" class="pill bad">offline</div>
+  </header>
+
+  <section>
+    <h2>Mode</h2>
+    <div class="seg" id="modeSeg">
+      <button data-mode="live">Live</button>
+      <button data-mode="sweep">Sweep</button>
+      <button data-mode="stopped">Stop</button>
+    </div>
+  </section>
+
+  <section id="liveBox">
+    <h2>Live tuning</h2>
+    <label>Center (MHz)
+      <input id="center" type="number" step="0.001" min="24" max="1800">
+    </label>
+    <div class="row">
+      <button class="nudge" data-d="-1">−1 M</button>
+      <button class="nudge" data-d="-0.1">−100 k</button>
+      <button class="nudge" data-d="0.1">+100 k</button>
+      <button class="nudge" data-d="1">+1 M</button>
+    </div>
+    <p class="hint">Click the spectrum or waterfall to tune there.</p>
+  </section>
+
+  <section id="sweepBox">
+    <h2>Sweep range</h2>
+    <div class="row2">
+      <label>Start (MHz)<input id="sweepStart" type="number" step="0.1" min="24" max="1800"></label>
+      <label>Stop (MHz)<input id="sweepStop" type="number" step="0.1" min="24" max="1800"></label>
+    </div>
+    <label>Preset
+      <select id="preset">
+        <option value="">— choose —</option>
+        <option value="88,108">FM broadcast 88–108</option>
+        <option value="108,137">Airband 108–137</option>
+        <option value="137,138">NOAA weather sats 137–138</option>
+        <option value="144,148">2 m amateur 144–148</option>
+        <option value="156,163">Marine VHF 156–163</option>
+        <option value="174,240">DAB / Band III 174–240</option>
+        <option value="420,450">70 cm amateur 420–450</option>
+        <option value="433,435">ISM 433 MHz</option>
+        <option value="446,446.2">PMR446</option>
+        <option value="470,790">UHF TV 470–790</option>
+        <option value="863,870">ISM 868 MHz</option>
+        <option value="902,928">ISM 915 MHz</option>
+        <option value="925,960">GSM-900 downlink</option>
+        <option value="1085,1095">ADS-B 1090</option>
+        <option value="1555,1615">GNSS L1 area</option>
+        <option value="24,1800">Everything 24–1800</option>
+      </select>
+    </label>
+    <label>Settle blocks after retune <span id="settleVal"></span>
+      <input id="settle" type="range" min="0" max="8" step="1">
+    </label>
+    <label>Usable bandwidth per step <span id="usableVal"></span>
+      <input id="usable" type="range" min="0.5" max="0.9" step="0.05">
+    </label>
+    <div id="sweepInfo" class="hint"></div>
+    <p class="hint">Drag across the spectrum to sweep just that range.</p>
+  </section>
+
+  <section>
+    <h2>Receiver</h2>
+    <div class="row2">
+      <label>Sample rate<select id="samplerate"></select></label>
+      <label>FFT size<select id="fft">
+        <option>1024</option><option>2048</option><option>4096</option><option>8192</option>
+        <option>16384</option><option>32768</option><option>65536</option></select></label>
+    </div>
+    <label>Averaging <span id="avgVal"></span>
+      <input id="avg" type="range" min="1" max="64" step="1">
+    </label>
+    <div id="rbw" class="hint"></div>
+  </section>
+
+  <section>
+    <h2>Gain</h2>
+    <label>Mode
+      <select id="gainMode">
+        <option value="linearity">Linearity (strong signals)</option>
+        <option value="sensitivity">Sensitivity (weak signals)</option>
+        <option value="manual">Manual</option>
+      </select>
+    </label>
+    <div id="gainPreset">
+      <label>Gain <span id="gainVal"></span><input id="gain" type="range" min="0" max="21" step="1"></label>
+    </div>
+    <div id="gainManual">
+      <label>LNA <span id="lnaVal"></span><input id="lna" type="range" min="0" max="14" step="1"></label>
+      <label>Mixer <span id="mixerVal"></span><input id="mixer" type="range" min="0" max="15" step="1"></label>
+      <label>VGA <span id="vgaVal"></span><input id="vga" type="range" min="0" max="15" step="1"></label>
+      <div class="row">
+        <label class="chk"><input id="lnaAgc" type="checkbox"> LNA AGC</label>
+        <label class="chk"><input id="mixerAgc" type="checkbox"> Mixer AGC</label>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Display</h2>
+    <label>Floor <span id="dbMinVal"></span> dB<input id="dbMin" type="range" min="-160" max="-20" step="1"></label>
+    <label>Ceiling <span id="dbMaxVal"></span> dB<input id="dbMax" type="range" min="-120" max="20" step="1"></label>
+    <div class="row">
+      <button id="autoRange">Auto range</button>
+      <button id="clearWf">Clear waterfall</button>
+    </div>
+    <div class="row">
+      <label class="chk"><input id="peakHold" type="checkbox"> Peak hold</label>
+      <button id="resetPeak">Reset</button>
+    </div>
+    <label>Palette
+      <select id="palette">
+        <option value="classic">Classic SDR</option>
+        <option value="turbo">Turbo</option>
+        <option value="gray">Grayscale</option>
+        <option value="heat">Heat</option>
+      </select>
+    </label>
+    <label>Waterfall row height (sweep) <span id="rowHVal"></span>
+      <input id="rowH" type="range" min="1" max="12" step="1">
+    </label>
+  </section>
+
+  <section>
+    <h2>Strongest signals <span class="hint">(&gt; <span id="thrVal"></span> dB over floor)</span></h2>
+    <input id="thr" type="range" min="3" max="40" step="1">
+    <table id="peaks"><thead><tr><th>MHz</th><th>dBFS</th><th>SNR</th></tr></thead><tbody></tbody></table>
+    <p class="hint">Click a row to tune there in Live mode.</p>
+  </section>
+
+  <footer id="devInfo" class="hint"></footer>
+</aside>
+
+<main id="main">
+  <div id="topbar">
+    <span id="readout">—</span>
+    <span id="progressWrap"><span id="progress"></span></span>
+    <span id="stats"></span>
+  </div>
+  <div id="specWrap"><canvas id="spec"></canvas></div>
+  <div id="axisWrap"><canvas id="axis"></canvas></div>
+  <div id="wfWrap"><canvas id="wf"></canvas></div>
+  <div id="sel"></div>
+  <div id="err" class="hidden"></div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
