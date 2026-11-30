@@ -50,7 +50,7 @@ def main():
     ap.add_argument("--hold", type=float, nargs=2, default=(25, 45), help="breath-hold window (s)")
     ap.add_argument("--control", type=float, default=0, help="empty-chair control of this length (s)")
     ap.add_argument("--tag", default=None)
-    ap.add_argument("--mode", choices=["normal", "paced", "wave"], default="normal",
+    ap.add_argument("--mode", choices=["normal", "paced", "wave", "march"], default="normal",
                     help="paced: spoken in/out every 5 s (0.1 Hz) before the hold; wave: hand waving 0-15 s, still 15-30 s")
     ap.add_argument("--lead", type=float, default=8, help="countdown before recording (s)")
     a = ap.parse_args()
@@ -60,7 +60,10 @@ def main():
     tag = a.tag or ("control" if ctrl else "breath") + time.strftime("_%H%M%S")
     path = os.path.join(HERE, f"cap_{tag}.bin")
 
-    if ctrl:
+    if a.mode == "march":
+        print("Stand about 1 m in front of the antenna. March + swing arms first half, then stand still.")
+        say("Stand about one metre in front of the antenna. You will march first, then stand still.")
+    elif ctrl:
         print("CONTROL: move away from the antenna (at least 2 m), keep the room still.")
         say("Control run. Please step away from the antenna and stay still.")
     else:
@@ -82,6 +85,11 @@ def main():
     if ctrl:
         cue(t0, 0, "recording, stay away", log)
         cue(t0, sec - 0.5, "done", log)
+    elif a.mode == "march":
+        h = sec / 2
+        cue(t0, 0, "march on the spot and swing your arms", log)
+        cue(t0, h, "stop, stand completely still", log)
+        cue(t0, sec - 0.5, "done", log)
     elif a.mode == "wave":
         cue(t0, 0, "wave your hand slowly toward the antenna and back", log)
         cue(t0, 15, "stop, keep completely still", log)
@@ -101,7 +109,7 @@ def main():
     err = proc.communicate(timeout=120)[1]
     size = os.path.getsize(path) if os.path.exists(path) else 0
     meta = dict(mode=a.mode, freq_mhz=a.freq, gain=a.gain, fs=FS, seconds=sec, control=ctrl,
-                hold=None if (ctrl or a.mode == "wave") else list(a.hold), cues=log, bytes=size,
+                hold=None if (ctrl or a.mode in ("wave", "march")) else list(a.hold), cues=log, bytes=size,
                 started=time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(log[0]["wall"])))
     json.dump(meta, open(path[:-4] + ".json", "w"), indent=1)
     print(f"\nSaved {path}  ({size / 1e6:.0f} MB, {size / 4 / FS:.1f} s)")
