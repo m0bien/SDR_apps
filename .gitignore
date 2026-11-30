@@ -5,3 +5,4 @@ _raw.bin
 __pycache__/
 *.pyc
 *.log
+*_feat.npz
