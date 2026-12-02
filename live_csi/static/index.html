@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Airspy live channel state</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Live channel state</h1>
+  <span id="conn" class="pill">connecting…</span>
+  <span id="lockpill" class="pill">–</span>
+  <span id="info" class="muted"></span>
+</header>
+
+<section class="controls">
+  <label>Source
+    <select id="mode">
+      <option value="lte">LTE pilots (true channel)</option>
+      <option value="spectrum">Spectrum sub-bands (any signal)</option>
+    </select>
+  </label>
+  <label>Tune MHz <input id="freq" type="number" step="0.1" value="765.4"></label>
+  <label class="lte-only">Cell ID <input id="cell" type="number" value="388" min="0" max="503"></label>
+  <label>Gain <input id="gain" type="range" min="0" max="21" value="12"><span id="gainv">12</span></label>
+  <button id="apply">Apply</button>
+  <span class="sep"></span>
+  <button id="calib" title="Stay still (or leave the room) for 10 s; that becomes the 0 dB reference">Calibrate still (10 s)</button>
+  <button id="auto">Auto baseline</button>
+  <label>Moving above <input id="thr" type="number" step="0.5" value="3" style="width:4em"> dB</label>
+  <span class="sep"></span>
+  <button id="rec">Record</button>
+  <button id="mark" disabled title="Add a time marker to the recording (key M)">Mark</button>
+</section>
+
+<main>
+  <div class="card motion">
+    <div class="motion-head">
+      <div>
+        <div class="kicker">Motion score</div>
+        <div id="motionval" class="hero">–</div>
+        <div id="motionstate" class="state">waiting for data</div>
+        <div id="basestate" class="muted small"></div>
+      </div>
+      <canvas id="mhist" height="120"></canvas>
+    </div>
+    <div class="muted small">Median over all channels of how much each one is fluctuating (0.3–5 Hz), relative to its still baseline. Last 60 s.</div>
+  </div>
+
+  <div class="card heat">
+    <div class="card-head">
+      <h2>Channels over time</h2>
+      <label class="small">Show
+        <select id="heatmode">
+          <option value="rel">change vs 10 s median (%)</option>
+          <option value="shape">change, whole-band level removed (%)</option>
+          <option value="abs">amplitude (dB)</option>
+          <option value="act">activity (%)</option>
+        </select>
+      </label>
+      <label class="small">Range ± <input id="heatrange" type="number" value="30" style="width:4em"></label>
+      <span id="heatlegend" class="legend"></span>
+    </div>
+    <div class="heatwrap">
+      <canvas id="heat" height="330"></canvas>
+      <div id="heatyaxis" class="yaxis"></div>
+    </div>
+    <div class="muted small">Each row is one channel (a 90 kHz group of LTE pilot subcarriers, or a spectrum sub-band); time runs left to right over the last 30 s. Hover for values.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Per-channel activity</h2><span class="muted small">RMS fluctuation over the last 2 s, % of amplitude</span></div>
+    <canvas id="bars" height="220"></canvas>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Channel response now</h2>
+      <span class="legend"><i class="sw now"></i>now <i class="sw med"></i>10 s median</span></div>
+    <canvas id="csi" height="220"></canvas>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Fluctuation spectrum</h2><span class="muted small">median over channels, last 6.4 s</span></div>
+    <canvas id="fspec" height="220"></canvas>
+    <div class="muted small">Breathing shows up around 0.1–0.5 Hz, walking/marching/waving around 0.5–3 Hz.</div>
+  </div>
+</main>
+<div id="tip" class="tip"></div>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

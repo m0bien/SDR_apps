@@ -6,3 +6,4 @@ __pycache__/
 *.pyc
 *.log
 *_feat.npz
+live_csi/recordings/
