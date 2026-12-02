@@ -14,6 +14,8 @@ let frames = [];                // {t, rel, amp, act}
 let motion = [];                // {t, m}
 let last = null, fspec = null;
 let threshold = 3;
+let paths = null;
+const C_LIGHT = 299.792458;      // metres per microsecond
 
 // ------------------------------------------------------------------ colour maps
 function hex(h) { return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); }
@@ -96,6 +98,13 @@ function lineChart(cv, series, o) {
   if (o.hline != null && o.hline > y0 && o.hline < y1) {
     g.setLineDash([4, 4]); g.strokeStyle = C.text2; g.beginPath();
     g.moveTo(m.l, Y(o.hline)); g.lineTo(W - m.r, Y(o.hline)); g.stroke(); g.setLineDash([]);
+  }
+  for (const v of o.vlines || []) {
+    if (v.x < x0 || v.x > x1) continue;
+    g.setLineDash([3, 3]); g.strokeStyle = C.text2; g.lineWidth = 1; g.beginPath();
+    g.moveTo(X(v.x), m.t); g.lineTo(X(v.x), H - m.b); g.stroke(); g.setLineDash([]);
+    g.fillStyle = C.text; g.textAlign = "left"; g.font = "11px system-ui";
+    g.fillText(v.label, Math.min(X(v.x) + 4, W - m.r - 60), m.t + 12 + 13 * (v.row || 0));
   }
   for (const s of series) {
     g.strokeStyle = s.color; g.lineWidth = s.width || 2; g.lineJoin = "round"; g.beginPath();
@@ -303,6 +312,63 @@ function drawFspec() {
       bands: [{ from: 0.1, to: 0.5, color: "#338ced14", label: "breathing" },
               { from: 0.5, to: 3, color: "#fbb31512", label: "movement" }] });
 }
+// ------------------------------------------------------------------ moving paths
+function drawRD() {
+  const cv = $("rd"); const [g, W, H] = fit(cv);
+  g.clearRect(0, 0, W, H);
+  if (!paths || !paths.rd) { g.fillStyle = C.text2; g.font = "12px system-ui"; g.fillText("collecting 3.2 s of snapshots…", 10, 20); return; }
+  const rd = paths.rd, m = { l: 46, r: 8, t: 6, b: 24 };
+  const lo = -30;
+  $("rdlegend").innerHTML = `${lo} dB <span class="bar" style="width:80px;background:${lutCss(SEQ)}"></span> 0 dB (strongest)`;
+  const off = document.createElement("canvas"); off.width = rd.cols; off.height = rd.rows;
+  const og = off.getContext("2d"), img = og.createImageData(rd.cols, rd.rows);
+  for (let r = 0; r < rd.rows; r++) for (let c = 0; c < rd.cols; c++) {
+    const v = rd.p[r * rd.cols + c], row = rd.rows - 1 - r;      // positive Doppler on top
+    const k = Math.round(Math.min(1, Math.max(0, (v - lo) / -lo)) * 255) * 3, q = (row * rd.cols + c) * 4;
+    img.data[q] = SEQ[k]; img.data[q + 1] = SEQ[k + 1]; img.data[q + 2] = SEQ[k + 2]; img.data[q + 3] = 255;
+  }
+  og.putImageData(img, 0, 0);
+  g.imageSmoothingEnabled = false;
+  const pw = W - m.l - m.r, ph = H - m.t - m.b;
+  g.drawImage(off, m.l, m.t, pw, ph);
+  const t0 = rd.tau_us[0], t1 = rd.tau_us[rd.tau_us.length - 1], f0 = rd.fd[0], f1 = rd.fd[rd.fd.length - 1];
+  g.font = "11px system-ui"; g.fillStyle = C.text2; g.textAlign = "center";
+  for (const v of niceTicks(t0 * C_LIGHT, t1 * C_LIGHT, 5)) g.fillText(v + " m", m.l + ((v / C_LIGHT - t0) / (t1 - t0)) * pw, H - 6);
+  g.textAlign = "right";
+  for (const v of niceTicks(f0, f1, 4)) g.fillText(v + " Hz", m.l - 4, m.t + (1 - (v - f0) / (f1 - f0)) * ph + 4);
+  cv._rd = { m, pw, ph, t0, t1, f0, f1, rd };
+}
+$("rd").addEventListener("mousemove", (e) => {
+  const cv = $("rd"), d = cv._rd; if (!d) return;
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left - d.m.l, y = e.clientY - r.top - d.m.t;
+  if (x < 0 || y < 0 || x > d.pw || y > d.ph) return hideTip();
+  const c = Math.floor((x / d.pw) * d.rd.cols), row = d.rd.rows - 1 - Math.floor((y / d.ph) * d.rd.rows);
+  const tau = d.rd.tau_us[c], fd = d.rd.fd[row], v = d.rd.p[row * d.rd.cols + c];
+  showTip(e, `<b>${(tau * C_LIGHT).toFixed(0)} m excess path</b> (${tau.toFixed(2)} µs)<br>Doppler ${fd.toFixed(2)} Hz ` +
+    `(${(fd * 0.3917).toFixed(2)} m/s path change)<br>${v.toFixed(1)} dB`);
+});
+$("rd").addEventListener("mouseleave", hideTip);
+function drawMusic() {
+  if (!paths || !paths.music) return;
+  const mu = paths.music, x = paths.tau_us.map((t) => t * C_LIGHT);
+  const top = mu.eig_db[0];
+  $("musicinfo").textContent = top < 10 ? `· nothing clearly above noise (top eigenvalue ${top.toFixed(0)} dB)`
+    : `· ${mu.paths} path${mu.paths > 1 ? "s" : ""}, strongest ${top.toFixed(0)} dB above noise`;
+  lineChart($("music"), [{ name: "pseudo-spectrum", x, y: mu.p, color: C.blue }], {
+    minSpan: 10, xfmt: (v) => v.toFixed(0) + " m", xfmtTip: (v) => `${v.toFixed(0)} m (${(v / C_LIGHT).toFixed(2)} µs)`,
+    yfmt: (v) => v + " dB", vfmt: (v) => v.toFixed(1) + " dB",
+    vlines: mu.peaks.map(([t, p], i) => ({ x: t * C_LIGHT, label: `${(t * C_LIGHT).toFixed(0)} m`, row: i })) });
+}
+function drawCoh() {
+  if (!paths || !paths.coh) return;
+  const co = paths.coh;
+  $("cohinfo").textContent = co.tc == null ? "· coherence time > 5 s (ρ stays above 0.9)" : `· coherence time ${co.tc.toFixed(2)} s (ρ < 0.9)`;
+  lineChart($("coh"), [{ name: "ρ", x: co.lag, y: co.rho, color: C.blue }], {
+    yr: [Math.min(0.8, ...co.rho), 1], hline: 0.9, xfmt: (v) => v + " s", xfmtTip: (v) => `lag ${v.toFixed(2)} s`,
+    yfmt: (v) => v.toFixed(2), vfmt: (v) => v.toFixed(3) });
+}
+hoverable($("music"), drawMusic);
+hoverable($("coh"), drawCoh);
 hoverable($("mhist"), drawMotion);
 hoverable($("csi"), drawCsi);
 hoverable($("fspec"), drawFspec);
@@ -324,6 +390,8 @@ function onFrame(f) {
   motion.push({ t: f.t, m: f.motion });
   if (motion.length > MHIST) motion.shift();
   if (f.fspec) fspec = f.fspec;
+  if (f.paths) paths = f.paths;
+  if (f.dyn_db != null) $("dyndb").textContent = f.dyn_db.toFixed(1) + " dB";
   $("motionval").textContent = (f.motion >= 0 ? "+" : "") + f.motion.toFixed(1) + " dB";
   const st = $("motionstate");
   if (f.calibrating) { st.className = "state"; st.textContent = "calibrating… stay still"; }
@@ -333,14 +401,15 @@ function onFrame(f) {
 let dirty = false;
 function render() {
   if (!dirty) return; dirty = false;
-  drawHeat(); drawBars(); drawMotion(); drawCsi(); drawFspec();
+  drawHeat(); drawBars(); drawMotion(); drawCsi(); drawFspec(); drawRD(); drawMusic(); drawCoh();
 }
 setInterval(render, 50);          // timer-driven: some embedded browsers never fire requestAnimationFrame
 
 function onStatus(s) {
   const relabel = JSON.stringify(s.labels) !== JSON.stringify(labels);
   status = s; labels = s.labels || [];
-  if (relabel) { frames = []; motion = []; fspec = null; last = null; drawHeatAxis(); }
+  if (relabel) { frames = []; motion = []; fspec = null; last = null; paths = null; drawHeatAxis(); }
+  $("dyndb").textContent = s.cfg.mode === "lte" ? $("dyndb").textContent : "n/a in spectrum mode";
   const c = s.cfg;
   if (document.activeElement?.tagName !== "INPUT" && document.activeElement?.tagName !== "SELECT") {
     $("mode").value = c.mode; $("freq").value = (c.freq / 1e6).toFixed(3); $("cell").value = c.cell;

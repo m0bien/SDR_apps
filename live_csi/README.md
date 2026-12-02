@@ -42,12 +42,25 @@ transmitter's own modulation, so it is much noisier than the LTE pilot mode.
 * **Channel response now**: |H| across frequency, now vs the 10 s median.
 * **Fluctuation spectrum**: where the energy of the changes is; breathing ~0.1-0.5 Hz,
   marching/waving ~0.5-3 Hz.
-* **Record** saves `recordings/csi_<time>.npz` (t, amp per channel, motion, markers);
+* **Moving paths (uses phase)**: the complex channel on all ~110 pilots, lined up to the static
+  channel each snapshot (timing slope and common phase removed). A ~2 s running mean is the static
+  background; the static channel and its timing derivative are projected out of the remainder, so
+  what is left is what moved.
+  * Delay-Doppler map (last 3.2 s): x = excess bistatic path (m), y = Doppler (1 Hz = 0.39 m/s of
+    path change).
+  * MUSIC delay spectrum (last 2 s, 24-pilot sub-bands, forward-backward): super-resolution
+    delay of the moving paths, with the strongest eigenvalue above noise shown as a sanity check.
+  * Time coherence: correlation of the aligned CSI vs lag, coherence time where it drops below 0.9.
+  * Limits: plain delay resolution 0.2 us = 60 m of path, so a room is one delay cell; MUSIC can do
+    a few times better only at high SNR with one or two moving paths. On the simulator it locates
+    the moving path to within ~20 m.
+* **Record** saves `recordings/csi_<time>.npz` (t, amp per channel, complex pilot channel H + pilot_f, motion, markers);
   **Mark** (or key M) adds a labelled time marker while recording.
 
 ## Files
 
 * `csi_core.py`: LTE CRS channel estimator, spectrum fallback, motion statistics
+* `dynamic.py`: alignment, static removal, delay-Doppler, MUSIC, coherence
 * `csi_engine.py`: 20 Hz loop, settings, calibration, recording
 * `stream.py`: ring-buffered Airspy streaming (ctypes, reuses `../airspy_waterfall/airspy.py`)
   and the simulated LTE cell

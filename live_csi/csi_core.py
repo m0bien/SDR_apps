@@ -74,6 +74,14 @@ class LteCsi:
         for l in (0, 4):
             self.cnt += np.bincount(self.pil[l]["grp"], minlength=self.ngroups)
         self.prev_hyp = 0
+        # complex channel on all port-0 pilots, both patterns interleaved (3-subcarrier = 45 kHz grid,
+        # with LTE's unused DC subcarrier making a 1-subcarrier step at 0)
+        allk = np.concatenate([self.pil[0]["ks"], self.pil[4]["ks"]])
+        self.pilot_order = np.argsort(allk)
+        ks = allk[self.pilot_order]
+        self.pilot_k = ks
+        self.pilot_f = np.where(ks >= 0, ks + 1, ks) * 15e3          # Hz from the LTE carrier
+        self.last_H = None
 
     def process(self, x6: np.ndarray):
         x6 = x6 - x6.mean()
@@ -117,6 +125,7 @@ class LteCsi:
         # 10 ms, while interference from neighbour cells' traffic on our pilot REs averages away.
         # Each symbol's common phase (LO phase noise, residual CFO) is aligned first.
         pw = np.zeros(self.ngroups)
+        refs = {}
         for l in (0, 4):
             M = np.array([H for ll, H in Hs if ll == l])
             ref = M[0]
@@ -125,10 +134,19 @@ class LteCsi:
                 Mc = M * np.exp(-1j * ph)[:, None]
                 ref = Mc.mean(0)
             noise = np.mean(np.abs(Mc - ref) ** 2, axis=0) / len(M)
+            refs[l] = ref
             p = np.maximum(np.abs(ref) ** 2 - noise, 1e-12)
             pw += np.bincount(self.pil[l]["grp"], weights=p, minlength=self.ngroups)
         pw /= np.maximum(self.cnt, 1)
         amp = np.sqrt(pw)
+        # The two patterns were phase-aligned separately: rotate pattern l=4 onto l=0 using l=0
+        # interpolated at the l=4 frequencies (they interleave 3 subcarriers apart).
+        k0, k4 = self.pil[0]["ks"], self.pil[4]["ks"]
+        o0 = self.pil[0]["order"]
+        h0 = refs[0][o0]
+        i0 = np.interp(k4, k0[o0], h0.real) + 1j * np.interp(k4, k0[o0], h0.imag)
+        r4 = refs[4] * np.exp(-1j * np.angle(np.vdot(i0, refs[4])))
+        self.last_H = np.concatenate([refs[0], r4])[self.pilot_order].astype(np.complex64)
         return amp, dict(cfo=round(cfo, 1), pss_snr=round(pss_snr, 1), coherence=round(float(coh), 3),
                          symbols=len(Hs), lock=bool(coh > 0.4 and pss_snr > 6))
 

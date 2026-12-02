@@ -84,6 +84,37 @@
     <canvas id="fspec" height="220"></canvas>
     <div class="muted small">Breathing shows up around 0.1–0.5 Hz, walking/marching/waving around 0.5–3 Hz.</div>
   </div>
+  <div class="card paths">
+    <div class="card-head">
+      <h2>Moving paths (uses phase)</h2>
+      <span class="muted small">moving part of the channel: <b id="dyndb">–</b> relative to the static channel</span>
+    </div>
+    <div class="paths-grid">
+      <div>
+        <div class="sub">Delay–Doppler map, last 3.2 s <span id="rdlegend" class="legend"></span></div>
+        <canvas id="rd" height="240"></canvas>
+      </div>
+      <div>
+        <div class="sub">MUSIC delay spectrum <span id="musicinfo" class="muted small"></span></div>
+        <canvas id="music" height="240"></canvas>
+      </div>
+      <div>
+        <div class="sub">Time coherence of the CSI <span id="cohinfo" class="muted small"></span></div>
+        <canvas id="coh" height="240"></canvas>
+      </div>
+    </div>
+    <div class="muted small notes">
+      Horizontal axes are <b>excess path</b>: how much longer the reflected route tower → reflector → antenna is
+      than the direct route (1 µs = 300 m). Each snapshot is lined up to the static channel (timing and common phase
+      removed); a ~2 s running mean is the static background, and what is left is what moved.
+      <b>Resolution limits:</b> 5 MHz of pilots gives a plain resolution of 0.2 µs ≈ 60 m of path, so everything in
+      one room lands in the same delay cell; your position shows up mainly as Doppler (how fast your path length
+      changes; 1 Hz ≈ 0.39 m/s of path change). MUSIC can split paths a few times closer (perhaps 3–10×) only when
+      the SNR is high and there are just one or two moving paths; peaks near 0 µs and at fixed furniture delays
+      are often leakage from the alignment, not new objects. Bistatic geometry: one delay is an ellipse with the
+      tower and the antenna as foci, not a single point.
+    </div>
+  </div>
 </main>
 <div id="tip" class="tip"></div>
 <div id="toast" class="toast"></div>

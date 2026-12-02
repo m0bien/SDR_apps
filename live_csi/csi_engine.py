@@ -9,6 +9,7 @@ import traceback
 import numpy as np
 
 from csi_core import LteCsi, MotionTracker, SpectrumCsi
+from dynamic import DynamicPaths
 
 REC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "recordings")
 
@@ -41,6 +42,7 @@ class CsiEngine:
         self.last_q: dict = {}
         self.rec = None
         self.labels: list = []
+        self.dyn = None
 
     # ---------------------------------------------------------------- control
     def start(self):
@@ -92,8 +94,11 @@ class CsiEngine:
                 carrier = c["freq"]
             self.labels = [round((carrier + f) / 1e6, 4) for f in self.proc.freq_offsets]
             self.tracker = MotionTracker(self.proc.ngroups, fr=c["fps"])
+            self.dyn = DynamicPaths(self.proc.pilot_f, self.proc.pilot_k, fr=c["fps"]) if c["mode"] == "lte" else None
         elif changed & {"fps"}:
             self.tracker = MotionTracker(self.proc.ngroups, fr=c["fps"])
+            if self.dyn is not None:
+                self.dyn = DynamicPaths(self.proc.pilot_f, self.proc.pilot_k, fr=c["fps"])
         self.send(self.status())
 
     def _handle_cmds(self):
@@ -123,6 +128,25 @@ class CsiEngine:
             if a in ("calibrate", "auto_baseline", "record", "mark"):
                 self.send(self.status())
 
+    def _paths_payload(self):
+        d = self.dyn
+        out = {"tau_us": np.round(d.tau * 1e6, 3).tolist()}
+        rd = d.delay_doppler()
+        if rd is not None:
+            fd, P = rd
+            P = P[:, ::2]
+            out["rd"] = {"fd": np.round(fd, 3).tolist(), "tau_us": np.round(d.tau[::2] * 1e6, 3).tolist(),
+                         "p": np.round(P - P.max(), 1).ravel().tolist(), "rows": int(P.shape[0]),
+                         "cols": int(P.shape[1])}
+        m = d.music()
+        if m is not None:
+            out["music"] = {"p": np.round(m["p"], 2).tolist(), "paths": m["paths"], "peaks": m["peaks"],
+                            "eig_db": np.round(m["eig_db"], 1).tolist()}
+        co = d.coherence()
+        if co is not None:
+            out["coh"] = {"lag": np.round(co[0], 3).tolist(), "rho": np.round(co[1], 4).tolist(), "tc": co[2]}
+        return out
+
     def _finish_recording(self):
         r, self.rec = self.rec, None
         if not r or not r["t"]:
@@ -132,7 +156,8 @@ class CsiEngine:
         np.savez(path, t=np.array(r["t"]), amp=np.array(r["amp"], np.float32), motion=np.array(r["motion"]),
                  lock=np.array(r["lock"]), freqs_mhz=np.array(r["labels"]),
                  mark_t=np.array([m[0] for m in r["marks"]]), mark_label=np.array([m[1] for m in r["marks"]]),
-                 cfg=str(r["cfg"]))
+                 cfg=str(r["cfg"]), H=np.array(r.get("H", []), np.complex64),
+                 pilot_f=getattr(self.proc, "pilot_f", np.array([])))
         self.send({"type": "info", "message": f"Saved {len(r['t'])} frames to {path}"})
 
     def _run(self):
@@ -167,9 +192,16 @@ class CsiEngine:
                         fs = self.tracker.fluctuation_spectrum()
                         if fs is not None:
                             frame["fspec"] = {"f": np.round(fs[0], 3).tolist(), "p": np.round(fs[1], 2).tolist()}
+                    if self.dyn is not None and self.proc.last_H is not None:
+                        dyn_db, dtau = self.dyn.push(self.proc.last_H)
+                        frame["dyn_db"] = round(dyn_db, 2)
+                        if self.dyn.n % 10 == 5:
+                            frame["paths"] = self._paths_payload()
                     if self.rec is not None:
                         self.rec["t"].append(now); self.rec["amp"].append(amp)
                         self.rec["motion"].append(motion); self.rec["lock"].append(ok)
+                        if getattr(self.proc, "last_H", None) is not None:
+                            self.rec.setdefault("H", []).append(self.proc.last_H.copy())
                 self.send(frame)
                 n_frames += 1
                 el = time.perf_counter() - t_rate
